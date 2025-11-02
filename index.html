@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anne Sofie Uhrskov Mikkelsen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --soft-green: #eaeede;
+      --accent-green: #7e9c85;
+      --title-green: #294231;
+      --box-bg: #f8faf7;
+      --card-bg: #f4f7ef;
+      --legend-dark: #294231;
+      --legend-light: #7e9c85;
+      --border-radius: 18px;
+      --font-main: 'Playfair Display', serif;
+      --font-title: 'Playfair Display', serif;
+      --text-dark: #181818;
+    }
+    .bg-video-container {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      overflow: hidden;
+      background: transparent; 
+    }
+    .bg-video {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      min-height: 950px;
+      object-fit: cover;
+      z-index: 0;
+      transition: filter 0.5s;
+    }
+    .bg-overlay {
+      position: absolute;
+      left: 0; top: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+      background: rgba(234,246,250,0.10);
+      backdrop-filter: blur(4px) saturate(115%);
+      transition: background 0.3s, backdrop-filter 0.3s;
+    }
+    body.with-overlay .bg-overlay {
+      background: rgba(234,246,250,0.22);
+      backdrop-filter: blur(8px) saturate(120%);
+    }
+    body.with-overlay .bg-video {
+      filter: blur(9px);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--box-bg);
+      font-family: var(--font-main);
+      color: var(--text-dark);
+      font-weight: 400;
+      min-height: 100vh;
+      box-sizing: border-box;
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><g><polygon points="18,2 34,18 18,14 2,18" fill="black"/><rect x="16" y="14" width="4" height="18" fill="black"/><polygon points="18,24 28,32 18,30 8,32" fill="black"/></g></svg>') 18 18, auto;
+      overscroll-behavior: none;
+    }
+    .split-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100vw;
+      background: var(--box-bg);
+    }
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      width: 340px;
+      min-width: 210px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0 0 0 32px;
+      box-sizing: border-box;
+      z-index: 3;
+      border-right: none;
+      box-shadow: 0 2px 22px 0 #dbeada1a;
+    }
+    .sidebar-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      height: 210px;
+      width: 100%;
+      position: relative;
+      margin-top: 40px;
+      margin-bottom: 34px;
+    }
+    .name-title {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: var(--title-green);
+      letter-spacing: 0.02em;
+      line-height: 1.12;
+      white-space: pre-line;
+      font-family: var(--font-title);
+      width: 100%;
+      text-align: left;
+    }
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-left: 1rem;
+      margin-top: 0;
+      padding: 0;
+      width: auto;
+      background: none;
+      box-shadow: none;
+    }
+    .menu a {
+      display: inline-block;
+      font-size: 1.11rem;
+      color: var(--title-green);
+      text-decoration: none;
+      padding: 0.19em 0.95em;
+      border-radius: 22px;
+      transition: background 0.16s, color 0.14s, transform 0.18s, box-shadow 0.15s;
+      cursor: pointer;
+      opacity: 0.7;
+      letter-spacing: 0.01em;
+      font-weight: 500;
+      background: none;
+      box-shadow: none;
+      margin: 0;
+      min-width: 0;
+    }
+    .menu a.active, .menu a:hover {
+      background: var(--soft-green);
+      color: var(--accent-green);
+      opacity: 1;
+      transform: translateX(7px) scale(1.07);
+      box-shadow: 0 2px 12px 0 #b6c7b433;
+      border-radius: 22px;
+    }
+    .menu a:active {
+      background: #def0de;
+      color: #1f3324;
+      transform: translateX(2px) scale(0.98);
+    }
+    .content-area {
+      flex: 1;
+      min-height: 100vh;
+      background: transparent;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      overflow: auto;
+      margin-left: 340px;
+    }
+    .section-content {
+      display: none;
+      width: 100%;
+      min-width: 700px;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0;
+      background: transparent;
+      border-radius: var(--border-radius);
+      min-height: 350px;
+      max-height: none;
+      overflow: visible;
+      font-weight: 400;
+      opacity: 0;
+      pointer-events: none;
+      position: absolute;
+      left: 0; right: 0; top: 0; bottom: 0;
+    }
+    .section-content.active {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+      animation: fadeInUp 0.45s cubic-bezier(.6,.01,.35,1.02);
+      position: static;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(60px) scale(0.98);}
+      to { opacity: 1; transform: translateY(0) scale(1);}
+    }
+    .big-section-box {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 24px #b6c7b414;
+      margin: 2vw auto 3vw auto;
+      padding: 4vw 4vw 3vw 4vw;
+      width: 92%;
+      max-width: 900px;
+      min-width: 700px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .big-section-box .section-title {
+      font-size: 2.25rem;
+      margin-bottom: 2rem;
+    }
+    .big-section-box .profile-description {
+      font-size: 1.25rem;
+      margin-bottom: 2.2rem;
+    }
+    .big-section-box .experience-list {
+      gap: 2.6rem;
+    }
+    .big-section-box .experience-item {
+      font-size: 1.13rem;
+      padding: 1.4rem 2.2rem 1.4rem 1.8rem;
+    }
+    .big-section-box .experience-title {
+      font-size: 1.25rem;
+    }
+    .big-section-box .experience-company {
+      font-size: 1.08rem;
+    }
+    .om-mig-box, .mapping-box {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 24px #b6c7b414;
+      margin: 2.4vw auto 3vw auto;
+      padding: 3vw 4vw 2.5vw 4vw;
+      width: 92%;
+      max-width: 900px;
+      min-width: 700px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .om-mig-box {
+      padding-bottom: 2vw;
+    }
+    .om-mig-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--title-green);
+      margin-top: 0;
+      margin-bottom: 0.8rem;
+      text-align: center;
+    }
+    .om-mig-desc {
+      font-size: 1.15rem;
+      margin-bottom: 2.2rem;
+      color: #232323;
+      font-weight: 400;
+      text-align: center;
+    }
+    .stats-row {
+      display: flex;
+      gap: 2vw;
+      margin-bottom: 2vw;
+      margin-top: 0.4vw;
+      justify-content: center;
+      width: 100%;
+    }
+    .stat-card {
+      background: linear-gradient(120deg, var(--soft-green) 56%, #f8faf7 100%);
+      color: var(--title-green);
+      border-radius: var(--border-radius);
+      flex: 1 1 0px;
+      min-width: 180px;
+      max-width: 320px;
+      padding: 2.6rem 1.2rem 2.2rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-weight: 700;
+      font-size: 2.25rem;
+      box-shadow: 0 2px 12px #b6c7b412;
+      justify-content: center;
+      border: 1.5px solid var(--soft-green);
+      position: relative;
+    }
+    .stat-card-label {
+      font-size: 1.19rem;
+      font-weight: 400;
+      margin-top: 9px;
+      color: var(--accent-green);
+      opacity: 0.95;
+      font-family: var(--font-main);
+    }
+    .stat-card .stat-card-bold {
+      font-weight: 700;
+      font-size: 1.19rem;
+      color: var(--title-green);
+      font-family: var(--font-title);
+      margin-bottom: 2px;
+    }
+    .contact-lang-row {
+      display: flex;
+      gap: 6vw;
+      margin-top: 2vw;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: stretch;
+      width: 100%;
+    }
+    .contact-col, .lang-col {
+      flex: 1 1 380px;
+      min-width: 270px;
+      max-width: 380px;
+    }
+    .contact-title, .lang-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--title-green);
+      margin-bottom: 1.6vw;
+      margin-top: 0.7vw;
+    }
+    .contact-item, .lang-item {
+      font-size: 1.09rem;
+      margin-bottom: 0.8vw;
+      color: #232323;
+      display: flex;
+      align-items: center;
+    }
+    .contact-label, .lang-label {
+      font-weight: 600;
+      color: var(--title-green);
+      margin-right: 0.5em;
+      min-width: 80px;
+      display: inline-block;
+    }
+    .contact-value, .lang-value {
+      font-weight: 400;
+      color: #294231;
+    }
+    .address-row {
+      margin-top: 1vw;
+      font-size: 1.09rem;
+      color: #294231;
+    }
+    hr {
+      border: none;
+      border-top: 1.5px solid var(--soft-green);
+      margin: 2vw 0 2vw 0;
+      width: 100%;
+    }
+    .mapping-box {
+      padding-bottom: 2.2vw;
+      margin-top: 2vw;
+      margin-bottom: 3vw;
+      align-items: stretch;
+      max-width: 1100px;
+    }
+    .mapping-headline {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--title-green);
+      margin: 0 0 0.37em 0;
+      text-align: center;
+    }
+    .mapping-desc {
+      font-size: 1.15rem;
+      margin-bottom: 2.1vw;
+      color: #232323;
+      font-weight: 400;
+      text-align: center;
+    }
+    .mapping-flex {
+      display: flex;
+      flex-direction: row;
+      gap: 2vw;
+      align-items: stretch;
+      margin-bottom: 2vw;
+      justify-content: center;
+      min-height: 370px;
+    }
+    .mapping-left {
+      flex: 0 1 510px;
+      min-width: 410px;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      background: none;
+    }
+    .radar-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--title-green);
+      margin: 1.8vw 0 1.7vw 0;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+    #skillChart {
+      width: 400px !important;
+      height: 400px !important;
+      min-width: 340px;
+      min-height: 340px;
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+      overflow: visible;
+    }
+    .radar-legend-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      margin-top: 2.3em;
+    }
+    .mapping-legendbox {
+      background: #fff;
+      border-radius: 14px;
+      margin: 0;
+      padding: 1.5em 2em 1.1em 2em;
+      box-shadow: 0 2px 10px #b6c7b410;
+      color: var(--title-green);
+      border: 1.5px solid var(--soft-green);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      min-width: 340px;
+      max-width: 430px;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.12rem;
+      justify-content: flex-start;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 0.5rem;
+    }
+    .legend-color {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-block;
+      margin: 0 6px 0 0;
+      vertical-align: middle;
+    }
+    .legend-dark { background: var(--legend-dark); }
+    .legend-light { background: var(--legend-light); }
+    .mapping-niveau {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-top: 1.3rem;
+      gap: 4px;
+      font-size: 1.08rem;
+      text-align: left;
+      width: 100%;
+    }
+    .niveau-title {
+      margin-bottom: 7px;
+    }
+    .mapping-niveau b {
+      font-weight: 600;
+      font-size: 1.08rem;
+    }
+    .mapping-right {
+      flex: 1 1 0;
+      min-width: 340px;
+      margin-left: 1vw;
+      margin-right: 1vw;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      align-self: stretch;
+      justify-content: flex-start;
+      overflow: visible !important;
+      max-width: 99vw;
+    }
+    .mapping-detail-card {
+      background: linear-gradient(120deg, var(--soft-green) 98%, #f4f7ef 100%);
+      border-radius: 20px;
+      box-shadow: 0 2px 24px #b6c7b433;
+      color: var(--title-green);
+      padding: 2.2rem 2.2rem 2.1rem 2.2rem;
+      margin-bottom: 0.7vw;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 400;
+      border: 1.5px solid var(--soft-green);
+      overflow: visible !important;
+      max-width: none !important;
+      word-break: normal;
+      white-space: normal;
+    }
+    .mapping-detail-title { font-size: 1.26rem; font-weight: 700; margin-bottom: 0.7rem; }
+    .mapping-detail-prolevel {
+      background: #fff;
+      color: var(--title-green);
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 15px;
+      padding: 2.5px 14px;
+      display: inline-block;
+      margin-left: 10px;
+      vertical-align: middle;
+      letter-spacing: 0.04em;
+      border: 1px solid var(--soft-green);
+    }
+    .mapping-detail-desc { font-size: 1.08rem; margin-bottom: 1.1rem;}
+    .competency-section {
+      background: var(--soft-green);
+      border-radius: 13px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      color: var(--title-green);
+      font-size: 1.07rem;
+    }
+    .competency-section h4 {
+      margin: 0 0 5px 0;
+      font-size: 1.05rem;
+      color: var(--title-green);
+      font-weight: 700;
+    }
+    .competency-section p {
+      margin: 0;
+      font-size: 1.07rem;
+      color: #294231;
+      font-weight: 400;
+    }
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--title-green);
+      margin-top: 0;
+      margin-bottom: 1.35rem;
+      text-align: center;
+    }
+    .profile-description {
+      color: var(--text-dark);
+      margin-bottom: 1.5rem;
+      font-size: 1.15rem;
+      line-height: 1.62;
+      max-width: 900px;
+      text-align: center;
+    }
+    .centered-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .experience-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      align-items: center;
+      width: 100%;
+    }
+    .experience-item {
+      background: #fff;
+      border-radius: 13px;
+      margin-bottom: 0;
+      padding: 0.6rem 2rem 0.6rem 1.6rem;
+      box-shadow: 0 1px 8px #b6c7b110;
+      border: 1.5px solid var(--soft-green);
+      width: 100%;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      margin-top: 1.6rem;
+      cursor: pointer;
+      transition: box-shadow 0.18s, transform 0.16s;
+      position: relative;
+    }
+    .experience-item.active, .experience-item:active {
+      box-shadow: 0 6px 26px #7e9c8577;
+      transform: scale(1.025);
+    }
+    .experience-header {
+      border: none;
+      background: none;
+      padding: 0.8rem 0;
+      font-weight: 700;
+      color: var(--title-green);
+      font-size: 1.1rem;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .experience-header::after {
+      content: "Klik for detaljer";
+      position: absolute;
+      right: 4px;
+      top: 1.2rem;
+      font-size: 0.8rem;
+      color: #a3b3a8;
+      font-weight: 400;
+    }
+    .experience-title { font-weight: 700; font-size: 1.13rem; margin-bottom: 0; }
+    .experience-company { font-size: 0.98rem; opacity: 0.9; font-weight: 400;}
+    .experience-details {
+      padding: 0.5rem 0 1.1rem 0;
+      background: #f8faf7;
+      border-top: 1px solid var(--soft-green);
+      display: none;
+      font-weight: 400;
+      animation: fadeInUp 0.3s;
+      margin-top: 1rem;
+    }
+    .experience-details.active {
+      display: block;
+    }
+    .skills-grid { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 9px;}
+    .skill-tag { background: var(--accent-green); color: #fff; border-radius: 9px; padding: 3px 8px; font-size: 0.98rem;}
+    .motivation-text { padding: 2.1rem 2rem 2.1rem 1.6rem; font-size: 1.13rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="bg-video-container">
+    <video
+      src="profile-video.mp4"
+      class="bg-video"
+      id="bgvideo"
+      autoplay
+      loop
+      muted
+      playsinline
+    ></video>
+    <div class="bg-overlay"></div>
+  </div>
+  <div class="split-layout">
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="name-title">Anne Sofie Uhrskov<br>Mikkelsen</div>
+      </div>
+      <nav class="menu">
+        <a href="#" data-section="front" class="active">Forside</a>
+        <a href="#" data-section="ommig">Om mig</a>
+        <a href="#" data-section="Værktøjskassen">Værktøjskassen</a>
+        <a href="#" data-section="erfaring">Erfaring</a>
+        <a href="#" data-section="uddannelse">Uddannelse</a>
+        <a href="#" data-section="motivation">Motivation</a>
+      </nav>
+    </div>
+    <div class="content-area">
+          <!-- Om Mig -->
+      <div class="section-content" id="ommig-section">
+        <div class="om-mig-box">
+          <div class="om-mig-title">Struktureret koordinator med analystisk og kreativt drive</div>
+          <div class="om-mig-desc">
+            Erfaren koordinator med en god blanding af struktur og kreativt kaos.<br>
+            Specialist i at holde overblikket, samle folk om fællesmål og løse problemer når de opstår.<br>
+            Passioneret omkring visuelt materiale der vækker følelser og nysgerrighed - samt at gøre det komplekse forståeligt.
+          </div>
+          <div class="stats-row">
+            <div class="stat-card">
+              <span class="stat-card-bold">50+</span>
+              <div class="stat-card-label">Brands koordineret</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card-bold">3+</span>
+              <div class="stat-card-label">Års erfaring</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card-bold">Nyligt Afsluttet</span>
+              <div class="stat-card-label">Projektledelses kursus</div>
+            </div>
+          </div>
+          <hr>
+          <div class="contact-lang-row">
+            <div class="contact-col">
+              <div class="contact-title">Kontakt</div>
+              <div class="contact-item">
+                <span class="contact-label">Email:</span>
+                <span class="contact-value">annesofieum@outlook.dk</span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-label">Telefon:</span>
+                <span class="contact-value">+45 20517479</span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-label">LinkedIn:</span>
+                <a href="https://www.linkedin.com/in/anne-sofie-uhrskov-mikkelsen-7a3349197" target="_blank" class="contact-value">Anne Sofie Uhrskov Mikkelsen</a>
+              </div>
+              <div class="address-row">
+                <span class="contact-label">Adresse:</span>
+                <span class="contact-value">Højbjerg Huse 36, 8840 Rødkærsbro, Danmark</span>
+              </div>
+            </div>
+            <div class="lang-col">
+              <div class="lang-title">Sprog</div>
+              <div class="lang-item"><span class="lang-label">Dansk</span><span class="lang-value" style="margin-left:auto;">Modersmål</span></div>
+              <div class="lang-item"><span class="lang-label">Engelsk</span><span class="lang-value" style="margin-left:auto;">Flydende</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kompetencer -->
+      <div class="section-content" id="Værktøjskassen-section">
+        <div class="mapping-box">
+          <div class="mapping-headline">Kompetence Mapping</div>
+          <div class="mapping-desc">
+            Interaktiv visualisering af mine kompetencer relevante for projektkoordinator rollen hos SL Audio.
+          </div>
+          <div class="mapping-flex">
+            <div class="mapping-left">
+              <div class="radar-title">Kompetence Radar</div>
+              <svg id="skillChart"></svg>
+              <div class="radar-legend-wrap">
+                <div class="mapping-legendbox">
+                  <div class="legend">
+                    <span class="legend-color legend-dark"></span>
+                    <span>Stærkt niveau (Pro/Ekspert niveau)</span>
+                  </div>
+                  <div class="legend">
+                    <span class="legend-color legend-light"></span>
+                    <span>Udviklingsområder</span>
+                  </div>
+                  <div class="mapping-niveau">
+                    <div class="niveau-title"><b>Kompetence Niveauer:</b></div>
+                    <div><b>Niveau 1:</b> Begynder</div>
+                    <div><b>Niveau 2:</b> På vej</div>
+                    <div><b>Niveau 3:</b> Kompetent</div>
+                    <div><b>Niveau 4:</b> Pro</div>
+                    <div><b>Niveau 5:</b> Ekspert</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mapping-right skill-details">
+              <div class="mapping-detail-card default-message">
+                <div class="mapping-detail-title" style="font-size:1.13rem;">Klik på en kompetence</div>
+                <div class="mapping-detail-desc">Klik på et punkt eller navn i radaren for at se detaljeret information om mine kompetencer og erfaring.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+            <!-- Erfaring -->
+      <div class="section-content" id="erfaring-section">
+        <div class="big-section-box">
+          <div class="section-title">Relevant Erfaring</div>
+          <div class="profile-description">
+            Min professionelle baggrund og hvordan disse erfaringer oversættes til rollen som projektkoordinator.
+          </div>
+          <div class="centered-content">
+            <div class="experience-list">
+              <!-- Erfaring 1 -->
+              <div class="experience-item" onclick="toggleExperience('adjutant')" id="adjutant-item">
+                <div class="experience-header">
+                  <div class="experience-title">Marketplace Manager</div>
+                  <div class="experience-company">Adjutant (Marts 2022 – November 2024) • Høj relevans</div>
+                </div>
+                <div id="adjutant-details" class="experience-details">
+                  <div class="skills-grid">
+                    <div class="skill-tag">Projektkoordination</div>
+                    <div class="skill-tag">Team Ledelse</div>
+                    <div class="skill-tag">Performance Tracking</div>
+                    <div class="skill-tag">Tværfagligt Samarbejde</div>
+                    <div class="skill-tag">Visuel kommunikation</div>
+                  </div>
+                  <div class="skills-grid" style="margin-bottom: 10px;">
+                    <span class="skill-tag" style="background:#d1e7f7;color:#294231;">PowerBI</span>
+                    <span class="skill-tag" style="background:#f7ecd1;color:#294231;">Excel</span>
+                  </div>
+                  <ul>
+                    <li>Koordinerede back-office og daily operations for 50+ brands</li>
+                    <li>Analyserede salgsdata og markedstendenser til at hjælpe med strategiske beslutninger</li>
+                    <li>Faciliterede samarbejde mellem forskellige faggrupper dagligt</li>
+                    <li>Ledede og trænede studentermedhjælper mens jeg beholdt overblikket over alle brand operationer</li>
+                  </ul>
+                  <p><strong>Case:</strong> Med over 50 brands i porteføljen var det afgørende for mig at skabe struktur, så jeg kunne bevare overblikket – ikke bare over egne opgaver, men også for teamet. Jeg udviklede systemer til opgavestyring, der sikrede, at alle deadlines blev overholdt, og at intet blev overset. Det gav mig ikke kun ro til at løse mine egne opgaver effektivt, men gjorde det også muligt at oplære og støtte vores studentermedhjælper i hendes udvikling. Hun blev hurtigt selvkørende, og vi fik både mere kvalitet og mindre stress i teamet.</p>
+                </div>
+              </div>
+              <!-- Erfaring 2 -->
+              <div class="experience-item" onclick="toggleExperience('sofie')" id="sofie-item">
+                <div class="experience-header">
+                  <div class="experience-title">Kreativ Medarbejder</div>
+                  <div class="experience-company">Sofie Ladefoged (Januar 2022 – Marts 2022) • Medium relevans</div>
+                </div>
+                <div id="sofie-details" class="experience-details">
+                  <div class="skills-grid">
+                    <div class="skill-tag">Content Creation</div>
+                    <div class="skill-tag">Brand Communication</div>
+                    <div class="skill-tag">Storytelling</div>
+                  </div>
+                  <div class="skills-grid" style="margin-bottom: 10px;">
+                    <span class="skill-tag" style="background:#d1e7f7;color:#294231;">Adobe</span>
+                    <span class="skill-tag" style="background:#f7ecd1;color:#294231;">Later</span>
+                    <span class="skill-tag" style="background:#d1f7e7;color:#294231;">Wordpress</span>
+                    <span class="skill-tag" style="background:#f7d1e5;color:#294231;">Klaviyo</span>
+                    <span class="skill-tag" style="background:#f7f3d1;color:#294231;">Meta introduktion</span>
+                  </div>
+                  <ul>
+                    <li>Udviklede indhold og nyhedsbreve med fokus på bæredygtige produkter</li>
+                    <li>Arbejdede med storytelling og kommunikation på SOME kanaler</li>
+                    <li>Bidrog til brandets visuelle udtryk og marketingmaterialer</li>
+                  </ul>
+                  <p><strong>Case:</strong> Jeg fik ansvaret for at udvikle e-mailmarketing via Klaviyo, hvilket startede med et opstartsmøde med Klaviyos eget team for at forstå mulighederne i platformen. Derefter udarbejdede jeg en konkret strategi og stod for både opsætning af flows, contentplan og copywriting. Resultatet var et mere struktureret og engagerende nyhedsbrev, hvor vi tydeligt kunne se en stigning i både åbningsrater og klik fra modtagerne.</p>
+                </div>
+              </div>
+              <!-- Erfaring 3 -->
+              <div class="experience-item" onclick="toggleExperience('salling')" id="salling-item">
+                <div class="experience-header">
+                  <div class="experience-title">Indkøbspraktikant</div>
+                  <div class="experience-company">Salling Group (August 2020 – December 2020) • Medium relevans</div>
+                </div>
+                <div id="salling-details" class="experience-details">
+                  <div class="skills-grid">
+                    <div class="skill-tag">Markedsresearch</div>
+                    <div class="skill-tag">Data Analyse</div>
+                  </div>
+                  <div class="skills-grid" style="margin-bottom: 10px;">
+                    <span class="skill-tag" style="background:#f7ecd1;color:#294231;">Excel</span>
+                    <span class="skill-tag" style="background:#e7d1f7;color:#294231;">SAP</span>
+                  </div>
+                  <ul>
+                    <li>Indsamlede markedsindsigter gennem dataanalyse og kundefeedback til sortimentsoptimering</li>
+                    <li>Koordinerede udviklingsprojekter mellem indkøb, marketing og supply chain teams</li>
+                    <li>Bookede ordre og koordinerede med logistik</li>
+                  </ul>
+                  <p><strong>Case:</strong> Under julesalget lærte jeg, hvor afgørende det er at reagere hurtigt på data. Jeg fulgte løbende med i salgsudviklingen for de forskellige kategorier og tog initiativ til at justere sortiment og markedsføring på baggrund af de nyeste tal. For eksempel opdagede jeg en markant stigning i efterspørgslen på særlige gaveartikler og foreslog, at vi skubbede ekstra på i markedsføringen – hvilket førte til øget salg i perioden.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Uddannelse -->
+      <div class="section-content" id="uddannelse-section">
+        <div class="big-section-box">
+          <div class="section-title">Uddannelse & Kurser</div>
+          <div class="profile-description">
+            Relevant uddannelse og kompetenceudvikling der styrker mine kvalifikationer som Marketing Projektleder.
+          </div>
+          <div class="centered-content">
+            <div class="experience-list">
+              <div class="experience-item" onclick="toggleExperience('education-kursus')" id="education-kursus-item">
+                <div class="experience-header">
+                  <div class="experience-title">Projektledelses Kursus</div>
+                  <div class="experience-company">Aarhus Business College (2024) • Formelle værktøjer</div>
+                </div>
+                <div id="education-kursus-details" class="experience-details">
+                  <div class="skills-grid">
+                    <div class="skill-tag">Projektledelse</div>
+                    <div class="skill-tag">Strukturering</div>
+                    <div class="skill-tag">Koordination</div>
+                  </div>
+                  <ul>
+                    <li>Gennemførte projektledelses kursus for at få formelle værktøjer til min naturlige koordinationsevne</li>
+                    <li>Kombination af praktisk erfaring og teoretisk viden</li>
+                    <li>Fik indsigt i bl.a. SCRUM og effektive planlægningsværktøjer</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="experience-item" onclick="toggleExperience('education-uni')" id="education-uni-item">
+                <div class="experience-header">
+                  <div class="experience-title">Designkultur og Økonomi</div>
+                  <div class="experience-company">Syddansk Universitet Kolding (August 2018 - Juli 2021)</div>
+                </div>
+                <div id="education-uni-details" class="experience-details">
+                  <div class="skills-grid">
+                    <div class="skill-tag">Design Thinking</div>
+                    <div class="skill-tag">Økonomiforståelse</div>
+                    <div class="skill-tag">Kulturanalyse</div>
+                    <div class="skill-tag">Visuel kommunikation</div>
+                  </div>
+                  <ul>
+                    <li>Kombination af kreative design processer og økonomisk forståelse</li>
+                    <li>Kulturelle trends og deres indvirkning på forbrugeradfærd</li>
+                    <li>Visuel kommunikation og brand udvikling</li>
+                    <li>Forretningsforståelse og markedsmekanismer</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Motivation -->
+      <div class="section-content" id="motivation-section">
+        <div class="big-section-box">
+          <div class="section-title">Motivation</div>
+          <div class="profile-description" style="text-align:left;max-width:700px;margin:0 auto;">
+            <strong>Omhyggelighed og mod på teknik og nye systemer</strong><br>
+            Jeg har altid haft et godt ry for at holde styr på detaljerne, og det er faktisk noget, jeg har været stolt af. Derfor burde jeg måske lade være med at nævne, at jeg lykkedes med at sende jer linket til den forkerte hjemmeside i første omgang. Det er selvfølgelig lidt pinligt, men hvis ikke andet, så kan jeg i det mindste garantere, at jeg tager mine egne fejl med et glimt i øjet, og at jeg til gengæld går ekstra meget op i, at det hele spiller, når det virkelig gælder.
+            <br><br>
+            Der er noget tilfredsstillende ved at få alle brikkerne til at falde på plads, især når det kræver, at man både kan sætte sig ind i tekniske detaljer, holde styr på mange tråde og samtidig kommunikere klart og visuelt. Jeg kan godt lide at hjælpe kolleger og kunder med at finde frem til den rigtige løsning. Jeg slipper ikke en opgave, før alle spørgsmål er afklaret og vi er helt i mål, også selvom det kræver et ekstra opkald eller et par runder på tilbudsmaterialet.
+            <br><br>
+            Teknik og systemer skræmmer mig ikke. Faktisk synes jeg, det er spændende at forstå, hvordan produkterne fungerer, og jeg tager det som en udfordring at gøre selv komplekse løsninger tilgængelige, både på skærmen og på papiret. Jeg synes, det er sjovt at nørde med visuel formidling, og jeg kan godt lide at se, hvordan et godt tilbud eller en overskuelig faktura kan gøre hele processen nemmere for alle parter.
+            <br><br>
+            Min erfaring har lært mig, at det ikke altid er planen, der holder, men at det er opfølgningen, dialogen og evnen til at tage ansvar, der får projekterne til at lykkes. Jeg trives bedst i et miljø, hvor man arbejder tæt sammen, kan lave fejl (og grine af dem), og hvor der er plads til både spørgsmål og skæve idéer.
+            <br><br>
+            Derfor kan jeg se mig selv hos jer. Jeg sætter pris på en hverdag, hvor kvalitet og samarbejde er i fokus, og hvor man hjælper hinanden med at få tingene til at lykkes. Og jeg lover, at næste gang jeg sender et link, trippeltjekker jeg det lige først.
+            <br><br>
+            Tusinde tak fordi I læste med.
+          </div>
+        </div>
+      </div>
+          </div>
+  </div>
+  <script>
+    function showSection(section) {
+      document.querySelectorAll('.section-content').forEach(sec => {
+        sec.classList.remove('active');
+        sec.style.opacity = 0;
+      });
+      if(section === "front") {
+        document.body.classList.remove('with-overlay');
+      } else {
+        document.body.classList.add('with-overlay');
+        let secElem = document.getElementById(section + '-section');
+        if(secElem) {
+          secElem.classList.add('active');
+          setTimeout(() => { secElem.style.opacity = 1; }, 30);
+        }
+      }
+    }
+    document.querySelectorAll('.menu a').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.menu a').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+        showSection(this.dataset.section);
+      });
+    });
+    showSection("front");
+    function closeAllExpDetails() {
+      document.querySelectorAll('.experience-details').forEach(function(details) {
+        details.classList.remove('active');
+        details.style.display = 'none';
+      });
+      document.querySelectorAll('.experience-item').forEach(function(item) {
+        item.classList.remove('active');
+      });
+    }
+    function toggleExperience(id) {
+      const details = document.getElementById(id + '-details');
+      const item = document.getElementById(id + '-item');
+      if (!details) return;
+      if (details.classList.contains('active')) {
+        details.classList.remove('active');
+        details.style.display = 'none';
+        if (item) item.classList.remove('active');
+      } else {
+        closeAllExpDetails();
+        details.classList.add('active');
+        details.style.display = 'block';
+        if (item) item.classList.add('active');
+      }
+    }
+    window.toggleExperience = toggleExperience;
+  var skills = [
+  {
+    name: "Projektledelse & Koordination",
+    level: 4,
+    description: "Jeg trives med at have det store overblik og holder alle tråde samlet. Mine kolleger ved, at når jeg er på et projekt, så kommer vi i mål til tiden.",
+    needsDescription: "Struktur og fremdrift i komplekse projekter med mange involverede parter.",
+    contribution: "Min systematiske tilgang sikrer, at intet falder mellem stolene, og alle ved præcis hvor vi står."
+  },
+  {
+    name: "Tværfagligt Samarbejde",
+    level: 5,
+    description: "Det har altid været en stor del af min hverdag at bygge bro mellem teknikere, sælgere og kunder - også på tværs af landegrænser. Jeg kan oversætte teknisk snak til almindeligt dansk.",
+    needsDescription: "Smidig kommunikation mellem forskellige fagområder og kulturer.",
+    contribution: "Jeg sørger for, at alle kommer med på vognen - uanset om de taler kode eller regnskab."
+  },
+  {
+    name: "Visuel Kommunikation",
+    level: 4,
+    description: "Komplekse tekniske løsninger bliver meget nemmere at forstå, når man kan se dem. Jeg elsker at lave grafik og tekster, der får selv de mest indviklede ting til at give mening.",
+    needsDescription: "Formidling af tekniske koncepter gennem visuelt tilgængeligt materiale.",
+    contribution: "Mit visuelle materiale gør komplekse emner tilgængelige, så møder bliver mere produktive og beslutninger lettere at træffe."
+  },
+  {
+    name: "Ordrehåndtering",
+    level: 4,
+    description: "Jeg har direkte erfaring med ordrehåndtering, både med indtastning, levering og opfølgning. Transparens er her også vigtig for mig - folk skal vide, hvad der sker.",
+    needsDescription: "Smidig håndtering af ordreprocesser med fokus på åben kommunikation.",
+    contribution: "Mine kunder oplever færre overraskelser og mere forudsigelighed i leveringsforløbet."
+  },
+  {
+    name: "Performance Tracking",
+    level: 4,
+    description: "Jeg kan lide at følge op på, hvordan vi klarer os. Når jeg tracker KPI'er og salgstal, handler det ikke bare om rapporter - det handler om at finde ud af, hvor vi kan blive endnu bedre.",
+    needsDescription: "Systematisk opfølgning på resultater og identificering af forbedringsmuligheder.",
+    contribution: "Mine analyser bliver til handlingsplaner - ikke bare tal på en skærm."
+  }
+];
+    function wrapRadarText(text, maxWidth, fontSize) {
+      const words = text.split(" ");
+      let line = "";
+      let lines = [];
+      for (let i = 0; i < words.length; i++) {
+        let testLine = line + (line ? " " : "") + words[i];
+        let testWidth = testLine.length * fontSize * 0.6;
+        if (testWidth > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line);
+      return lines;
+    }
+    function drawRadarChart() {
+      var svg = document.getElementById('skillChart');
+      if (!svg) return;
+      svg.setAttribute('viewBox', '0 0 400 400');
+      svg.innerHTML = '';
+      var center = { x: 200, y: 200 };
+      var maxRadius = 140;
+      var levels = 5;
+      var angleStep = (2 * Math.PI) / skills.length;
+      for (var i = 1; i <= levels; i++) {
+        var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', center.x);
+        circle.setAttribute('cy', center.y);
+        circle.setAttribute('r', (maxRadius / levels) * i);
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', '#b7c7b0');
+        circle.setAttribute('stroke-width', '1');
+        svg.appendChild(circle);
+      }
+      for (var i = 0; i < skills.length; i++) {
+        var angle = (i * angleStep) - (Math.PI / 2);
+        var x = center.x + Math.cos(angle) * maxRadius;
+        var y = center.y + Math.sin(angle) * maxRadius;
+        var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', center.x);
+        line.setAttribute('y1', center.y);
+        line.setAttribute('x2', x);
+        line.setAttribute('y2', y);
+        line.setAttribute('stroke', '#b7c7b0');
+        line.setAttribute('stroke-width', '1');
+        svg.appendChild(line);
+      }
+      var points = [];
+      for (var i = 0; i < skills.length; i++) {
+        var angle = (i * angleStep) - (Math.PI / 2);
+        var radius = (skills[i].level / levels) * maxRadius;
+        var x = center.x + Math.cos(angle) * radius;
+        var y = center.y + Math.sin(angle) * radius;
+        points.push(x + ',' + y);
+      }
+      var polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      polygon.setAttribute('points', points.join(' '));
+      polygon.setAttribute('fill', 'rgba(41,66,49,0.10)');
+      polygon.setAttribute('stroke', '#294231');
+      polygon.setAttribute('stroke-width', '2');
+      svg.appendChild(polygon);
+      for (var i = 0; i < skills.length; i++) {
+        var skill = skills[i];
+        var angle = (i * angleStep) - (Math.PI / 2);
+        var radius = (skill.level / levels) * maxRadius;
+        var x = center.x + Math.cos(angle) * radius;
+        var y = center.y + Math.sin(angle) * radius;
+        var point = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        point.setAttribute('cx', x);
+        point.setAttribute('cy', y);
+        point.setAttribute('r', skill.level >= 4 ? '10' : '8');
+        point.setAttribute('fill', skill.level >= 4 ? '#294231' : '#7e9c85');
+        point.setAttribute('stroke', 'white');
+        point.setAttribute('stroke-width', '2');
+        point.style.cursor = "pointer";
+        point.skillData = skill;
+        point.onmouseenter = function() { showSkillDetails(this.skillData); };
+        point.onmouseleave = function() { document.querySelector('.skill-details').innerHTML = document.querySelector('.default-message').outerHTML; };
+        point.onclick = function() { showSkillDetails(this.skillData); };
+        svg.appendChild(point);
+        var fontSize = 17;
+        var maxWidth = 125;
+        var labelRadius = maxRadius + 27;
+        var labelX = center.x + Math.cos(angle) * labelRadius;
+        var labelY = center.y + Math.sin(angle) * labelRadius;
+        var lines = wrapRadarText(skill.name, maxWidth, fontSize);
+        for (var li = 0; li < lines.length; li++) {
+          var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', labelX);
+          text.setAttribute('y', labelY + (li - (lines.length - 1) / 2) * 18);
+          text.setAttribute('text-anchor', labelX > center.x ? 'start' : (labelX < center.x ? 'end' : 'middle'));
+          text.setAttribute('dominant-baseline', 'middle');
+          text.setAttribute('font-size', fontSize);
+          text.setAttribute('fill', '#294231');
+          text.textContent = lines[li];
+          text.style.cursor = "pointer";
+          text.skillData = skill;
+          text.onmouseenter = function() { showSkillDetails(this.skillData); };
+          text.onmouseleave = function() { document.querySelector('.skill-details').innerHTML = document.querySelector('.default-message').outerHTML; };
+          text.onclick = function() { showSkillDetails(this.skillData); };
+          svg.appendChild(text);
+        }
+      }
+    }
+    function showSkillDetails(skill) {
+      var skillDetails = document.querySelector('.skill-details');
+      if (skillDetails) {
+        skillDetails.innerHTML =
+          '<div class="mapping-detail-card">' +
+            '<div class="mapping-detail-title">' + skill.name +
+            ' <span class="mapping-detail-prolevel">Pro (' + skill.level + '/5)</span></div>' +
+            '<div class="mapping-detail-desc">' + skill.description + '</div>' +
+            '<div class="competency-section"><h4>SL Audio har brug for:</h4><p>' + skill.needsDescription + '</p></div>' +
+            '<div class="competency-section"><h4>Jeg kan bidrage med:</h4><p>' + skill.contribution + '</p></div>' +
+          '</div>';
+      }
+    }
+    if (document.getElementById('skillChart')) drawRadarChart();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
